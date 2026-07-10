@@ -1,29 +1,71 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8fafc; /* slate-50 */
+  --card: #ffffff; /* white */
+  --accent: #e2e8f0; /* slate-200 */
+  --border: #e2e8f0; /* slate-200 */
+  --border-hover: #cbd5e1; /* slate-300 */
+  --foreground: #0f172a; /* slate-900 */
+  --muted: #64748b; /* slate-500 */
+  --muted-dark: #94a3b8; /* slate-400 */
+  --primary: #60a5fa;
+  --primary-hover: #93c5fd;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-primary: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.dark {
+  --background: #020617; /* slate-950 */
+  --card: #0f172a; /* slate-900 */
+  --accent: #1e293b; /* slate-800 */
+  --border: #1e293b; /* slate-800 */
+  --border-hover: #334155; /* slate-700 */
+  --foreground: #ffffff; /* white */
+  --muted: #94a3b8; /* slate-400 */
+  --muted-light: #cbd5e1;
+  --muted-dark: #64748b; /* slate-500 */
+  --primary: #60a5fa;
+  --primary-hover: #93c5fd;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
   @apply font-primary;
+}
+
+/* Custom scrollbar using variables */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-hover);
+}
+
+@theme inline {
+  --font-primary: var(--font-geist-sans) --color-background: var(--background);
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-border-hover: var(--border-hover);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-light: var(--muted-light);
+  --color-muted-dark: var(--muted-dark);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
 }
 
 input[type="file"].file-reset::file-selector-button {
@@ -41,4 +83,10 @@ input[type="file"].file-reset::-webkit-file-upload-button {
   padding: 0;
   margin: 0;
   cursor: pointer;
+}
+
+@layer components {
+  .splitter {
+    @apply h-px bg-accent w-full my-5;
+  }
 }

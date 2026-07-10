@@ -3,6 +3,7 @@
 import { CreateApplicationModal } from "@/components/layout/CreateApplicationModal";
 import { AuthModal } from "@/components/layout/AuthModal";
 import { useEffect, useState } from "react";
+import { UpdateApplicationModal } from "@/components/layout/UpdateApplicationModal";
 
 export function ModalProvider() {
   const [isMounted, setIsMounted] = useState<boolean>(false);
@@ -20,6 +21,7 @@ export function ModalProvider() {
     <>
       <AuthModal />
       <CreateApplicationModal />
+      <UpdateApplicationModal />
     </>
   );
 }

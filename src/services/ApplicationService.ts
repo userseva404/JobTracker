@@ -31,4 +31,20 @@ export class ApplicationService {
       .order("created_at", { ascending: false })
       .limit(20);
   }
+
+  static async deleteApplication(supabase: Supabase, appId: string) {
+    return await supabase.from("applications").delete().eq("id", appId);
+  }
+
+  static async updateApplication(
+    supabase: Supabase,
+    appId: string,
+    formData: IDBApplicationPayload,
+  ) {
+    return supabase
+      .from("applications")
+      .update(formData)
+      .eq("id", appId)
+      .select();
+  }
 }

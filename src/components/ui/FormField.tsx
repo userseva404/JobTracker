@@ -8,7 +8,7 @@ type FormFieldProps<T extends FieldValues> = {
   register?: UseFormRegister<T>;
   error?: string;
   required?: boolean;
-  as?: "input" | "textarea" | "select" | "custom";
+  as?: "input" | "textarea" | "custom";
   children?: React.ReactNode;
   className?: string;
 } & React.InputHTMLAttributes<HTMLInputElement> &
@@ -29,7 +29,7 @@ export function FormField<T extends FieldValues>({
   return (
     <Form.Field name={name} className="flex flex-col gap-2">
       <div className="flex justify-between px-3 gap-5">
-        <Form.Label className="text-[18px] font-semibold text-slate-400 uppercase shrink-0">
+        <Form.Label className="text-[18px] font-semibold text-muted uppercase shrink-0">
           {label} {required && <span className="text-red-400">*</span>}
         </Form.Label>
         {error && (
@@ -37,7 +37,7 @@ export function FormField<T extends FieldValues>({
         )}
       </div>
       {Component === "custom" ? (
-        children
+        <Form.Control asChild>{children}</Form.Control>
       ) : (
         <Form.Control asChild>
           <Component
@@ -49,9 +49,9 @@ export function FormField<T extends FieldValues>({
             {...inputProps}
             className={cn(
               `
-                bg-slate-950
+                bg-background
                 border
-                border-slate-800
+                border-border
                 px-5
                 py-3
                 rounded-xl
