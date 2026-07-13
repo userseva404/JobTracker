@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { IoCalendarClearOutline } from "react-icons/io5";
 import { MdAttachFile, MdDeleteOutline } from "react-icons/md";
 import { Application } from "types/database";
@@ -8,10 +7,12 @@ import { Img } from "../ui/Img";
 import { FaEdit, FaExternalLinkAlt } from "react-icons/fa";
 import Link from "next/link";
 import { createClientBrowser } from "utils/supabase/client";
-import { ApplicationService } from "services/ApplicationService";
 import { FileService } from "services/FileService";
-import { useRouter } from "next/navigation";
 import { useUpdateApplicationModal } from "store/useUpdateApplicationModal";
+import { useApplicationModal } from "store/useApplicationModal";
+import { useApplicationActions } from "hooks/useApplications";
+import { StatusBadge } from "../ui/StatusBadge";
+import { JobLink } from "../ui/JobLink";
 
 interface Props {
   application: Application;
@@ -31,18 +32,17 @@ export function ApplicationCard({ application }: Props) {
     id,
   } = application;
 
+  const { removeApplication } = useApplicationActions();
   const supabase = createClientBrowser();
-  const [date, setDate] = useState<string>("");
-  const router = useRouter();
   const onOpen = useUpdateApplicationModal((state) => state.onOpen);
+  const onOpenToRead = useApplicationModal((state) => state.onOpen);
   const dateObj = new Date(created_at);
   const formattedDate = new Intl.DateTimeFormat("en-US", options).format(
     dateObj,
   );
 
   const handleDelete = async () => {
-    const { data: appDeletion, error: appError } =
-      await ApplicationService.deleteApplication(supabase, id);
+    const { error: appError } = await removeApplication(id);
     if (appError) {
       console.error("App delete error");
       return;
@@ -58,17 +58,24 @@ export function ApplicationCard({ application }: Props) {
         return;
       }
     }
-    router.refresh();
   };
 
   const handleEdit = () => {
     onOpen(true, application);
   };
 
+  const handleOpen = () => {
+    onOpenToRead(true, application);
+  };
+
   return (
-    <div className="p-5 bg-card rounded-xl border border-border hover:border-primary/75 hover:bg-primary-hover/10">
+    <div
+      onClick={() => handleOpen()}
+      className="p-5 bg-card rounded-xl border border-border hover:border-primary/75 hover:bg-primary-hover/10"
+    >
       <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3">
         <Img
+          key={poster_url}
           className="w-[50px] aspect-square object-cover rounded-xl"
           src={poster_url || ""}
           alt={`Application poster`}
@@ -90,12 +97,19 @@ export function ApplicationCard({ application }: Props) {
             </div>
 
             <div className="grid grid-cols-[auto_auto] gap-2 text-[26px] self-start text-muted">
-              <button onClick={() => handleEdit()} className="p-1 rounded-sm hover:bg-primary/30 hover:text-primary">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleEdit();
+                }}
+                className="p-1 rounded-sm hover:bg-primary/30 hover:text-primary"
+              >
                 <FaEdit />
               </button>
               <button
                 className="p-1 rounded-sm hover:bg-red-400/30 hover:text-red-500"
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation();
                   handleDelete();
                 }}
               >
@@ -104,17 +118,7 @@ export function ApplicationCard({ application }: Props) {
             </div>
           </div>
           <div className="flex flex-wrap gap-x-5 gap-y-1 min-w-0">
-            <p
-              className="px-5 py-0.5 min-w-[115px] flex justify-center items-center border-[var(--color)] bg-[var(--color)]/10 border rounded-full text-[18px] truncate"
-              style={
-                {
-                  color: status.color,
-                  "--color": status.color,
-                } as React.CSSProperties
-              }
-            >
-              {status.name}
-            </p>
+            <StatusBadge status={application.status} />
             <div className="text-muted text-[20px] flex gap-1 items-center min-w-0">
               <IoCalendarClearOutline className="shrink-0" />
               <p className="truncate shrink">
@@ -127,15 +131,7 @@ export function ApplicationCard({ application }: Props) {
                 <span className="truncate">has poster</span>
               </div>
             )}
-            {job_url && (
-              <Link
-                href={job_url}
-                target="_blank"
-                className="text-primary text-[20px] flex gap-1 items-center truncate ml-auto"
-              >
-                Job link <FaExternalLinkAlt className="text-[12px] mt-1" />
-              </Link>
-            )}
+            {job_url && <JobLink job_url={application.job_url} />}
           </div>
         </div>
       </div>

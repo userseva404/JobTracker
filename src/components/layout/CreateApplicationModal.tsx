@@ -1,7 +1,6 @@
 "use client";
 
 import { useCreateApplicationModal } from "store/useCreateApplicationModal";
-import { Modal } from "../ui/Modal";
 import { SubmitHandler } from "react-hook-form";
 import { createClientBrowser } from "utils/supabase/client";
 import {
@@ -12,6 +11,9 @@ import { useUser } from "hooks/useUser";
 import { useRouter } from "next/navigation";
 import { ApplicationForm } from "./ApplicationForm";
 import { FileService } from "services/FileService";
+import { MainModal } from "./MainModal";
+import { mutate } from "swr";
+import { useApplicationActions } from "hooks/useApplications";
 
 export interface ICreateApplicationModalForm {
   company_name: string;
@@ -27,7 +29,8 @@ export function CreateApplicationModal() {
   const { isOpen, onOpen } = useCreateApplicationModal();
   const supabase = createClientBrowser();
   const { user } = useUser();
-  const router = useRouter();
+
+  const { addApplication } = useApplicationActions();
 
   // on form submit call
   const onSubmit: SubmitHandler<ICreateApplicationModalForm> = async (
@@ -63,59 +66,29 @@ export function CreateApplicationModal() {
       poster_url: imageUrl,
     };
 
-    const { data, error } = await ApplicationService.create(
-      supabase,
-      dbPayload,
-    );
+    const { data, error } = await addApplication(dbPayload);
 
     if (!error) {
       console.log("Successfully created!");
       onOpen(false);
-      router.refresh();
     } else {
       console.error("Error saving in DB:", error.message);
     }
   };
 
   return (
-    <Modal
+    <MainModal
       id="create_app"
       isOpen={isOpen}
       onChange={(e) => {
         onOpen(e);
       }}
-      className="bg-card border border-border rounded-xl max-h-[80dvh] py-5 px-0"
       title="Create new application"
-      titleClass="text-[28px] font-bold text-foreground"
       description="Description"
-      descriptionClass="text-[20px] text-muted leading-none"
+      controls
+      controlsFor="application"
     >
-      <div className="splitter mb-0"></div>
-      <div className="max-h-full overflow-y-scroll px-5 py-5">
-        <ApplicationForm onSubmit={onSubmit} />
-      </div>
-
-      <div className="splitter mt-0"></div>
-
-      <div className="flex gap-5 px-5">
-        <button
-          form="application"
-          onClick={() => {
-            onOpen(false);
-          }}
-          className="w-full text-[20px] text-slate-200 font-semibold py-3 bg-accent rounded-xl border border-border-hover"
-          type="reset"
-        >
-          Сancel
-        </button>
-        <button
-          form="application"
-          className="w-full text-[20px] text-white font-semibold py-3 bg-blue-600 rounded-xl "
-          type="submit"
-        >
-          Submit
-        </button>
-      </div>
-    </Modal>
+      <ApplicationForm id="application" onSubmit={onSubmit} />
+    </MainModal>
   );
 }

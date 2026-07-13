@@ -1,0 +1,22 @@
+import { Application } from "types/database";
+import { create } from "zustand";
+
+interface IApplicationModal {
+  isOpen: boolean;
+  onOpen: (e?: boolean, application?: Application) => void;
+  application?: Application;
+}
+
+export const useApplicationModal = create<IApplicationModal>((set) => ({
+  isOpen: false,
+  onOpen: (e, application) => {
+    if (e !== undefined) {
+      set({ isOpen: e });
+    } else {
+      set((state) => ({ isOpen: !state.isOpen }));
+    }
+    if (application !== undefined) {
+      set({ application: application });
+    }
+  },
+}));

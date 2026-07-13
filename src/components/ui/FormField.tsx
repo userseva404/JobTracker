@@ -1,6 +1,7 @@
 import * as Form from "@radix-ui/react-form";
 import { UseFormRegister, FieldValues, Path } from "react-hook-form";
 import { cn } from "utils/cn";
+import { FormLabel } from "./FormLabel";
 
 type FormFieldProps<T extends FieldValues> = {
   name: Path<T>;
@@ -29,8 +30,10 @@ export function FormField<T extends FieldValues>({
   return (
     <Form.Field name={name} className="flex flex-col gap-2">
       <div className="flex justify-between px-3 gap-5">
-        <Form.Label className="text-[18px] font-semibold text-muted uppercase shrink-0">
-          {label} {required && <span className="text-red-400">*</span>}
+        <Form.Label asChild>
+          <FormLabel>
+            {label} {required && <span className="text-red-400">*</span>}
+          </FormLabel>
         </Form.Label>
         {error && (
           <Form.Message className="truncate text-red-400">{error}</Form.Message>

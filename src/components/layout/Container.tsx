@@ -6,5 +6,5 @@ interface Props {
 }
 
 export function Container({ className = "", children }: Props) {
-  return <div className={cn("px-5 mx-auto", className)}>{children}</div>;
+  return <div className={cn("px-5 mx-auto w-full", className)}>{children}</div>;
 }

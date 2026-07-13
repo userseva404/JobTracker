@@ -1,16 +1,16 @@
 "use client";
-import { Modal } from "../ui/Modal";
+
 import { SubmitHandler } from "react-hook-form";
 import { createClientBrowser } from "utils/supabase/client";
-import {
-  ApplicationService,
-  IDBApplicationPayload,
-} from "services/ApplicationService";
+import { IDBApplicationPayload } from "services/ApplicationService";
 import { useUser } from "hooks/useUser";
 import { useRouter } from "next/navigation";
 import { ApplicationForm } from "./ApplicationForm";
 import { FileService } from "services/FileService";
 import { useUpdateApplicationModal } from "store/useUpdateApplicationModal";
+import { MainModal } from "./MainModal";
+
+import { useApplicationActions } from "hooks/useApplications";
 
 export interface IUpdateApplicationModalForm {
   company_name: string;
@@ -27,6 +27,8 @@ export function UpdateApplicationModal() {
   const supabase = createClientBrowser();
   const { user } = useUser();
   const router = useRouter();
+
+  const { editApplication } = useApplicationActions();
 
   // on form submit call
   const onSubmit: SubmitHandler<IUpdateApplicationModalForm> = async (
@@ -77,14 +79,7 @@ export function UpdateApplicationModal() {
       poster_url: imageUrl,
     };
 
-    const { data, error } = await ApplicationService.updateApplication(
-      supabase,
-      application.id,
-      dbPayload,
-    );
-
-    console.log(data);
-    
+    const { data, error } = await editApplication(application.id, dbPayload);
 
     if (!error) {
       console.log("Successfully updated!");
@@ -96,44 +91,22 @@ export function UpdateApplicationModal() {
   };
 
   return (
-    <Modal
+    <MainModal
       id="update_app"
       isOpen={isOpen}
       onChange={(e) => {
         onOpen(e);
       }}
-      className="bg-card border border-border rounded-xl max-h-[80dvh] py-5 px-0"
       title="Update your application"
-      titleClass="text-[28px] font-bold text-foreground"
       description="Description"
-      descriptionClass="text-[20px] text-muted leading-none"
+      controls
+      controlsFor="update_form"
     >
-      <div className="splitter mb-0"></div>
-      <div className="max-h-full overflow-y-scroll px-5 py-5">
-        <ApplicationForm onSubmit={onSubmit} application={application} />
-      </div>
-
-      <div className="splitter mt-0"></div>
-
-      <div className="flex gap-5 px-5">
-        <button
-          form="application"
-          onClick={() => {
-            onOpen(false);
-          }}
-          className="w-full text-[20px] text-slate-200 font-semibold py-3 bg-accent rounded-xl border border-border-hover"
-          type="reset"
-        >
-          Сancel
-        </button>
-        <button
-          form="application"
-          className="w-full text-[20px] text-white font-semibold py-3 bg-blue-600 rounded-xl "
-          type="submit"
-        >
-          Update
-        </button>
-      </div>
-    </Modal>
+      <ApplicationForm
+        id="update_form"
+        onSubmit={onSubmit}
+        application={application}
+      />
+    </MainModal>
   );
 }

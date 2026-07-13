@@ -20,7 +20,7 @@ export function LogOutBtn() {
 
   return (
     <button
-      className="text-[24px] text-white cursor-pointer"
+      className="text-[24px] text-white cursor-pointer shrink-0"
       onClick={handleLogout}
     >
       <IoExitOutline />

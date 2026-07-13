@@ -19,8 +19,6 @@ export async function middleware(request: NextRequest) {
   if (user && request.nextUrl.pathname.startsWith("/login")) {
     const url = request.nextUrl.clone();
     url.pathname = "/";
-    console.log("CLOSE");
-
     return NextResponse.redirect(url);
   }
   if (!user && !request.nextUrl.pathname.startsWith("/login")) {

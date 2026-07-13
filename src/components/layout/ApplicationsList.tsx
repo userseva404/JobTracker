@@ -1,43 +1,32 @@
-import { createClientServer } from "utils/supabase/server";
-import { ApplicationService } from "services/ApplicationService";
+"use client";
+
 import { ApplicationCard } from "./ApplicationCard";
-import { Container } from "./Container";
+import { useUser } from "hooks/useUser";
+import { useSearchParams } from "store/useSearchParams";
+import { useApplications } from "hooks/useApplications";
+import { Pagination } from "../ui/Pagination";
+import { useEffect, useMemo } from "react";
+import { useApplicationInfo } from "store/useApplicaitonInfo";
+import { Application } from "types/database";
 
-export async function ApplicationsList() {
-  const supabase = await createClientServer();
+interface Props {
+  applications: Application[];
+}
 
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-
-  if (!user || error) {
-    return <div>Пожалуйста, войдите в систему, чтобы увидеть заявки.</div>;
-  }
-
-  const userId = user.id;
-
-  const { data, error: applicationsError } =
-    await ApplicationService.getApplications(supabase, userId);
-
-  if (applicationsError) {
-    return <div>Ошибка при загрузке заявок.</div>;
-  }
+export function ApplicationsList({ applications = [] }: Props) {
+  const setCount = useApplicationInfo((state) => state.setCount);
 
   return (
-    <Container className="max-w-[1050px]">
-      <div>
-        <h2>Ваши заявки</h2>
-        {data && data.length > 0 ? (
-          <ul className="flex flex-col gap-5">
-            {data.map((app) => (
-              <ApplicationCard key={app.id} application={app} />
-            ))}
-          </ul>
-        ) : (
-          <p>У вас пока нет заявок.</p>
-        )}
-      </div>
-    </Container>
+    <div className="pt-5 flex flex-col gap-7 justify-between pb-5">
+      {applications.length > 0 ? (
+        <ul className="flex flex-col gap-5">
+          {applications.map((app) => (
+            <ApplicationCard key={app.id} application={app} />
+          ))}
+        </ul>
+      ) : (
+        <p>У вас пока нет заявок.</p>
+      )}
+    </div>
   );
 }

@@ -2,7 +2,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { IoCloseOutline } from "react-icons/io5";
 import { cn } from "utils/cn";
 import { motion, AnimatePresence } from "framer-motion";
-interface Props {
+export interface IModalProps {
   children?: React.ReactNode;
   isOpen?: boolean;
   onChange: (e: boolean) => void;
@@ -39,7 +39,7 @@ export function Modal({
   className = "",
   id = "",
   animationType = "scale",
-}: Props) {
+}: IModalProps) {
   return (
     <Dialog.Root
       open={isOpen}
@@ -80,25 +80,28 @@ export function Modal({
            flex
               flex-col  
               justify-center
-            bg-neutral-800
             w-dvw
             max-w-[606px]
             h-dvh
             max-h-dvh
             p-7
-            border-2
-            border-neutral-900
             sm:h-auto
+            bg-card border border-border sm:rounded-xl sm:max-h-[80dvh] py-5 px-0
           `,
                   className,
                 )}
               >
-                <Dialog.Title className={cn("text-center", titleClass)}>
+                <Dialog.Title
+                  className={cn(
+                    "text-center text-[28px] font-bold text-foreground",
+                    titleClass,
+                  )}
+                >
                   {title}
                 </Dialog.Title>
                 <Dialog.Description
                   className={cn(
-                    "text-center text-neutral-500",
+                    "text-center text-[20px] text-muted leading-none",
                     descriptionClass,
                   )}
                 >
